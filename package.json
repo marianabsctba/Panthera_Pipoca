@@ -1,0 +1,11 @@
+{
+  "name": "panthera-pipoca",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "coletar": "node robo/coletar.js",
+    "teste": "node --test testes/*.test.js",
+    "servir": "node servidor.js"
+  }
+}
