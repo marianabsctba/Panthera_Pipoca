@@ -1,0 +1,41 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 8 * * *' # 5h23 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm run teste
+      - name: Ler o catálogo
+        run: npm run coletar
+        env:
+          TMDB_CHAVE: ${{ secrets.TMDB_CHAVE }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: pagina
+        uses: actions/deploy-pages@v4
+      # O GitHub desliga o agendamento de repositório público parado há 60 dias; reativar renova o prazo.
+      - name: Manter o agendamento ligado
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publicar.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
