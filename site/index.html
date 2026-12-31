@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' https://image.tmdb.org; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Panthera Pipoca: os filmes dos seus streamings em um lugar só</title>
+<meta name="description" content="Marque o que você assina e veja os filmes de Netflix, Prime Video e outros streamings do Brasil em um catálogo só.">
+<meta name="theme-color" content="#8a1560">
+<link rel="icon" href="img/pantera.webp">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/pagina.js"></script>
+</head>
+<body>
+<header class="barra-metal">
+  <img src="img/pantera.webp" alt="" width="32" height="32">
+  <strong>Panthera Pipoca</strong>
+  <span id="atualizado"></span>
+</header>
+<main>
+  <section class="abertura">
+    <h1>O que tem pra ver hoje?</h1>
+    <p>Todos os filmes dos seus streamings em um lugar só.</p>
+  </section>
+
+  <section aria-labelledby="titulo-servicos">
+    <div class="linha-titulo">
+      <h2 id="titulo-servicos">O que você assina</h2>
+      <button type="button" class="ligacao" id="limpar-servicos" hidden>Limpar</button>
+    </div>
+    <div id="servicos" class="servicos"></div>
+    <button type="button" class="ligacao" id="mais-servicos" aria-expanded="false" hidden></button>
+  </section>
+
+  <nav class="abas" aria-label="Listas">
+    <button type="button" data-aba="catalogo" aria-pressed="true">Catálogo</button>
+    <button type="button" data-aba="quero" aria-pressed="false">Quero ver <span id="total-quero"></span></button>
+    <button type="button" data-aba="visto" aria-pressed="false">Já vi <span id="total-visto"></span></button>
+  </nav>
+
+  <form id="filtros" class="filtros" role="search">
+    <label class="busca">Buscar<input type="search" id="busca" placeholder="Nome do filme" autocomplete="off"></label>
+    <label>Gênero<select id="genero"><option value="">Todos</option></select></label>
+    <label>Época<select id="epoca"><option value="">Todas</option></select></label>
+    <label>Duração<select id="duracao"><option value="">Qualquer</option><option value="1">Até 1h30</option><option value="2">De 1h30 a 2h</option><option value="3">Mais de 2h</option></select></label>
+    <label>Nota<select id="nota"><option value="">Qualquer</option><option value="60">6 ou mais</option><option value="70">7 ou mais</option><option value="80">8 ou mais</option></select></label>
+    <label>Ordem<select id="ordem"><option value="popular">Populares</option><option value="nota">Melhor nota</option><option value="recente">Recentes</option><option value="titulo">De A a Z</option></select></label>
+    <label class="marcar"><input type="checkbox" id="novidades"> Chegou nos últimos 14 dias</label>
+  </form>
+
+  <div class="resultado">
+    <p id="contagem" role="status"></p>
+    <button type="button" class="botao" id="sortear">Sorteia um pra mim</button>
+  </div>
+  <div id="grade" class="grade"></div>
+  <p id="vazio" class="vazio" hidden></p>
+  <button type="button" class="botao secundario" id="mais" hidden>Mostrar mais</button>
+</main>
+
+<footer>
+  <a href="https://www.themoviedb.org/" rel="noopener" target="_blank"><img src="img/tmdb.svg" alt="TMDB" width="108" height="14"></a>
+  <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Onde assistir: dados do <a href="https://www.justwatch.com/br" rel="noopener" target="_blank">JustWatch</a>.</p>
+  <p>O catálogo é lido uma vez por dia e pode ter atraso. Aluguel, compra e canais vendidos à parte não entram. Suas listas ficam só neste navegador.</p>
+  <p>Powered by Mariana BS</p>
+</footer>
+
+<dialog id="ficha" aria-labelledby="ficha-titulo">
+  <button type="button" class="fechar" id="fechar" aria-label="Fechar">✕</button>
+  <div class="ficha">
+    <div id="ficha-cartaz"></div>
+    <div>
+      <h2 id="ficha-titulo"></h2>
+      <p id="ficha-original" class="fraco"></p>
+      <p id="ficha-dados"></p>
+      <p id="ficha-sinopse"></p>
+      <h3>Onde assistir</h3>
+      <div id="ficha-onde" class="onde"></div>
+      <div class="acoes">
+        <button type="button" class="botao secundario" id="ficha-quero"></button>
+        <button type="button" class="botao secundario" id="ficha-visto"></button>
+        <button type="button" class="botao" id="outro" hidden>Sortear outro</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
