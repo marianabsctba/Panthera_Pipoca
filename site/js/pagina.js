@@ -34,16 +34,25 @@ const listas = { quero: new Map(ler('quero', [])), visto: new Map(ler('visto', [
 const imagem = (caminho, tamanho) => /^\/[\w-]+\.(jpg|png|svg|webp)$/.test(caminho) ? `https://image.tmdb.org/t/p/${tamanho}${caminho}` : null;
 const nomeServico = id => servicos.find(s => s.id === id)?.nome ?? id;
 
+// Se o servidor de imagens falhar, tenta mais uma vez e depois usa o que houver no lugar.
+function comReserva(img, reserva) {
+  let tentou = false;
+  img.onerror = () => {
+    if (tentou) return img.replaceWith(reserva());
+    tentou = true;
+    setTimeout(() => { img.src = `${img.src}?2`; }, 2000);
+  };
+  return img;
+}
 function logo(id) {
   const servico = servicos.find(s => s.id === id);
   const src = servico && imagem(servico.logo, 'w92');
-  return src ? el('img', { src, alt: '', width: 24, height: 24, loading: 'lazy' }) : '';
+  return src ? comReserva(el('img', { src, alt: '', width: 24, height: 24, loading: 'lazy' }), () => '') : '';
 }
 function cartaz(filme, tamanho) {
   const src = imagem(filme.cartaz, tamanho);
-  return src
-    ? el('img', { className: 'cartaz', src, alt: '', loading: 'lazy', width: 342, height: 513 })
-    : el('span', { className: 'cartaz sem-cartaz' }, filme.titulo);
+  const semCartaz = () => el('span', { className: 'cartaz sem-cartaz' }, filme.titulo);
+  return src ? comReserva(el('img', { className: 'cartaz', src, alt: '', loading: 'lazy', width: 342, height: 513 }), semCartaz) : semCartaz();
 }
 
 const quantos = s => tipo === 'series' ? s.series : tipo === 'filmes' ? s.total : s.total + s.series;

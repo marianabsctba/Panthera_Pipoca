@@ -17,6 +17,7 @@ const GENEROS_DE_SERIE = { 10759: [28, 12], 10765: [878, 14], 10768: [10752] };
 const NOMES_DE_GENERO = { 10762: 'Infantil', 10763: 'Notícias', 10764: 'Reality', 10766: 'Novela', 10767: 'Talk show' };
 const MAX_PAGINAS = 500; // limite do TMDB
 const DIAS_NOVO = 14;
+const AO_MESMO_TEMPO = 40;
 
 // Os mais conhecidos no Brasil aparecem primeiro; o resto segue a ordem do TMDB.
 const PRIMEIROS = ['netflix', 'amazon-prime-video', 'disney-plus', 'hbo-max', 'globoplay', 'apple-tv', 'paramount-plus', 'claro-tv-plus', 'mubi', 'crunchyroll', 'mercado-play', 'pluto-tv'];
@@ -26,7 +27,9 @@ export const espera = ms => new Promise(r => setTimeout(r, ms));
 export function criarCliente({ base = 'https://api.themoviedb.org/3', chave, porSegundo = 30 }) {
   const v3 = /^[0-9a-f]{32}$/i.test(chave);
   let proxima = 0;
-  return async function pedir(caminho, parametros = {}) {
+  let livres = AO_MESMO_TEMPO;
+  const fila = [];
+  async function buscar(caminho, parametros) {
     const url = new URL(base + caminho);
     for (const [nome, valor] of Object.entries(parametros)) url.searchParams.set(nome, valor);
     if (v3) url.searchParams.set('api_key', chave);
@@ -34,18 +37,26 @@ export function criarCliente({ base = 'https://api.themoviedb.org/3', chave, por
     for (let tentativa = 1; ; tentativa++) {
       const vez = Math.max(Date.now(), proxima);
       proxima = vez + 1000 / porSegundo;
-      await espera(vez - Date.now());
+      await espera(Math.max(0, vez - Date.now()));
       let resposta, falha;
       try {
         resposta = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
         if (resposta.ok) return await resposta.json();
         falha = `HTTP ${resposta.status}`;
-      } catch (erro) { falha = erro.name; }
+      } catch (erro) { falha = erro.cause?.code ?? erro.cause?.message ?? erro.name; }
       // A URL pode conter a chave: a mensagem leva só o caminho.
       const definitiva = resposta && !resposta.ok && resposta.status !== 429 && resposta.status < 500;
       if (definitiva || tentativa === 5) throw new Error(`TMDB ${caminho}: ${falha}`);
       const pausa = (Number(resposta?.headers.get('retry-after')) || 2 ** tentativa) * 1000;
       proxima = Math.max(proxima, Date.now() + pausa);
+    }
+  }
+  return async function pedir(caminho, parametros = {}) {
+    if (livres) livres--;
+    else await new Promise(vez => fila.push(vez));
+    try { return await buscar(caminho, parametros); } finally {
+      if (fila.length) fila.shift()();
+      else livres++;
     }
   };
 }
