@@ -3,7 +3,7 @@ export const simplificar = texto => String(texto).normalize('NFD').replace(/[\u0
 
 export function abrirCatalogo(bruto) {
   return bruto.filmes.map(([id, titulo, original, ano, nota, votos, cartaz, generos, duracao, ofertas, novidades]) => ({
-    id, titulo, original: original || '', ano, nota, votos, cartaz, generos, duracao,
+    id, serie: id < 0, titulo, original: original || '', ano, nota, votos, cartaz, generos, duracao,
     ofertas: ofertas.map(o => ({ servico: bruto.servicos[o >> 1].id, gratis: Boolean(o & 1) })),
     novidades: novidades || {},
     busca: simplificar(`${titulo} ${original || ''}`),
@@ -26,10 +26,11 @@ export function filtrar(filmes, f) {
   const saida = filmes.filter(filme => {
     const ofertas = ofertasVisiveis(filme, f.servicos);
     return ofertas.length
+      && (!f.tipo || filme.serie === (f.tipo === 'series'))
       && termos.every(t => filme.busca.includes(t))
       && (!f.genero || filme.generos.includes(Number(f.genero)))
       && (!f.epoca || (filme.ano >= f.epoca && filme.ano < Number(f.epoca) + 10))
-      && (!f.duracao || filme.duracao === Number(f.duracao))
+      && (!f.duracao || f.tipo === 'series' || filme.duracao === Number(f.duracao))
       && (!f.nota || (filme.nota >= f.nota && filme.votos >= 10))
       && (!f.novidades || ofertas.some(o => filme.novidades[o.servico]));
   });
@@ -52,4 +53,4 @@ const buscas = {
 };
 export const enderecoPara = (servico, filme) => buscas[servico]
   ? buscas[servico] + encodeURIComponent(filme.titulo)
-  : `https://www.themoviedb.org/movie/${filme.id}/watch?locale=BR`;
+  : `https://www.themoviedb.org/${filme.id < 0 ? 'tv' : 'movie'}/${Math.abs(filme.id)}/watch?locale=BR`;

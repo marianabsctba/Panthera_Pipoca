@@ -48,6 +48,11 @@ h1 { width: fit-content; background: var(--metal-texto); background-clip: text; 
 .filtros label { display: grid; gap: 4px; min-width: 0; color: var(--t2); font-size: 13px; }
 .filtros input[type=search], .filtros select { width: 100%; height: 42px; padding: 0 10px; border: 1px solid var(--d4); border-radius: 8px; background: var(--d6); color: var(--t0); font-size: 16px; }
 .filtros .marcar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: fit-content; color: var(--t1); font-size: 14px; }
+.tipos { grid-column: 1 / -1; display: flex; width: fit-content; border: 1px solid var(--d4); border-radius: 8px; overflow: hidden; }
+.tipos button { min-height: 42px; padding: 0 20px; border: 0; background: var(--d6); color: var(--t1); }
+.tipos button + button { border-left: 1px solid var(--d4); }
+.tipos button:focus-visible { outline-offset: -3px; }
+.tipos button[aria-pressed=true] { background: #a6146f; color: #fff; font-weight: 600; }
 .marcar input { width: 18px; height: 18px; accent-color: var(--rosa4); }
 
 .resultado { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 20px 0; }

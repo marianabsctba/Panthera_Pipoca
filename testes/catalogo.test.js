@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarCliente, montarCatalogo, conferir, nomeDoServico, apelido } from '../robo/catalogo.js';
 import { abrirCatalogo, filtrar, sortear, enderecoPara } from '../site/js/filtros.js';
-import { inventar, subirTmdb } from './tmdb-falso.js';
+import { inventar, inventarSeries, subirTmdb } from './tmdb-falso.js';
 
 async function coletar(filmes, opcoes = {}, chave = 'token.v4') {
   const tmdb = await subirTmdb(filmes, opcoes);
   try {
     const pedir = criarCliente({ base: tmdb.base, chave, porSegundo: 5000 });
-    return { ...await montarCatalogo(pedir, { hoje: '2027-01-10', ...opcoes }), pedidos: tmdb.pedidos };
+    const lido = await montarCatalogo(pedir, { hoje: '2027-01-10', ...opcoes });
+    const completo = structuredClone(lido.catalogo);
+    if (!opcoes.comSeries) lido.catalogo.filmes = lido.catalogo.filmes.filter(f => f[0] > 0);
+    return { ...lido, completo, pedidos: tmdb.pedidos };
   } finally { tmdb.fechar(); }
 }
 const semFiltro = { servicos: new Set(), ordem: 'popular' };
@@ -27,6 +30,25 @@ test('loja de aluguel sai e selo grátis não vaza de outro serviço', async () 
   const filme = id => catalogo.filmes.find(f => f[0] === id)[9].map(o => [catalogo.servicos[o >> 1].id, o & 1]);
   assert.deepEqual(filme(5), [['netflix', 0], ['pluto-tv', 1]]);
   assert.deepEqual(filme(3), [['netflix', 0], ['misto', 0]]);
+});
+test('séries entram com id próprio, gênero de filme e sem virar novidade na estreia', async () => {
+  const filmes = inventar(30);
+  const { completo: soFilmes } = await coletar(filmes, { series: [] });
+  const { catalogo, sinopses } = await coletar(filmes, { anterior: soFilmes, comSeries: true });
+  const series = catalogo.filmes.filter(f => f[0] < 0);
+  assert.equal(series.length, 30);
+  assert.equal(catalogo.filmes.length, 60);
+  assert.ok(series.every(f => f[10] === 0 && f[1].startsWith('Série') && f[8] === 0));
+  assert.deepEqual(series[0][7], [28, 12]);
+  assert.equal(sinopses[5]['-5'], 'Sinopse 5');
+  assert.deepEqual([catalogo.servicos[0].total, catalogo.servicos[0].series], [30, 30]);
+  const { catalogo: depois } = await coletar(filmes, { anterior: catalogo, series: inventarSeries(31), comSeries: true });
+  assert.deepEqual(depois.filmes.filter(f => f[10]).map(f => f[0]), [-31]);
+  const abertos = abrirCatalogo(catalogo);
+  assert.equal(filtrar(abertos, { ...semFiltro, tipo: 'series', duracao: '1' }).length, 30);
+  assert.equal(filtrar(abertos, { ...semFiltro, tipo: 'filmes' }).length, 30);
+  assert.ok(filtrar(abertos, { ...semFiltro, duracao: '1' }).every(f => !f.serie));
+  assert.equal(enderecoPara('mubi', abertos.find(f => f.id === -5)), 'https://www.themoviedb.org/tv/5/watch?locale=BR');
 });
 test('na primeira leitura nada é novidade; depois, só o que chegou', async () => {
   const filmes = inventar(40);
@@ -56,10 +78,12 @@ test('o erro não mostra a chave', async () => {
   try { await assert.rejects(pedir('/x'), e => e.message === 'TMDB /x: HTTP 401'); } finally { globalThis.fetch = original; }
 });
 test('leitura vazia ou muito menor não é publicada', () => {
-  const com = n => ({ filmes: Array(n).fill([]) });
+  const com = (n, s = 100) => ({ filmes: [...Array(n).fill([1]), ...Array(s).fill([-1])] });
   assert.throws(() => conferir(com(0), null));
   assert.throws(() => conferir(com(59), com(100)));
+  assert.throws(() => conferir(com(100, 59), com(100)));
   conferir(com(60), com(100));
+  conferir(com(100), com(100, 0));
 });
 test('nomes dos serviços', () => {
   assert.equal(nomeDoServico('Amazon Prime Video with Ads'), 'Amazon Prime Video');

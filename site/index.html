@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' https://image.tmdb.org; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Panthera Pipoca: os filmes dos seus streamings em um lugar só</title>
-<meta name="description" content="Marque o que você assina e veja os filmes de Netflix, Prime Video e outros streamings do Brasil em um catálogo só.">
+<title>Panthera Pipoca: os filmes e séries dos seus streamings em um lugar só</title>
+<meta name="description" content="Marque o que você assina e veja os filmes e séries de Netflix, Prime Video e outros streamings do Brasil em um catálogo só.">
 <meta name="theme-color" content="#8a1560">
 <link rel="icon" href="img/pantera.webp">
 <link rel="stylesheet" href="css/estilo.css">
@@ -21,7 +21,7 @@
 <main>
   <section class="abertura">
     <h1>O que tem pra ver hoje?</h1>
-    <p>Todos os filmes dos seus streamings em um lugar só.</p>
+    <p>Todos os filmes e séries dos seus streamings em um lugar só.</p>
   </section>
 
   <section aria-labelledby="titulo-servicos">
@@ -40,10 +40,15 @@
   </nav>
 
   <form id="filtros" class="filtros" role="search">
-    <label class="busca">Buscar<input type="search" id="busca" placeholder="Nome do filme" autocomplete="off"></label>
+    <div class="tipos" role="group" aria-label="Filmes ou séries">
+      <button type="button" data-tipo="" aria-pressed="true">Tudo</button>
+      <button type="button" data-tipo="filmes" aria-pressed="false">Filmes</button>
+      <button type="button" data-tipo="series" aria-pressed="false">Séries</button>
+    </div>
+    <label class="busca">Buscar<input type="search" id="busca" placeholder="Nome do filme ou série" autocomplete="off"></label>
     <label>Gênero<select id="genero"><option value="">Todos</option></select></label>
     <label>Época<select id="epoca"><option value="">Todas</option></select></label>
-    <label>Duração<select id="duracao"><option value="">Qualquer</option><option value="1">Até 1h30</option><option value="2">De 1h30 a 2h</option><option value="3">Mais de 2h</option></select></label>
+    <label id="campo-duracao">Duração do filme<select id="duracao"><option value="">Qualquer</option><option value="1">Até 1h30</option><option value="2">De 1h30 a 2h</option><option value="3">Mais de 2h</option></select></label>
     <label>Nota<select id="nota"><option value="">Qualquer</option><option value="60">6 ou mais</option><option value="70">7 ou mais</option><option value="80">8 ou mais</option></select></label>
     <label>Ordem<select id="ordem"><option value="popular">Populares</option><option value="nota">Melhor nota</option><option value="recente">Recentes</option><option value="titulo">De A a Z</option></select></label>
     <label class="marcar"><input type="checkbox" id="novidades"> Chegou nos últimos 14 dias</label>

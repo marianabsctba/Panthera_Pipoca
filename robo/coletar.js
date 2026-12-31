@@ -32,5 +32,5 @@ if (!chave) {
   await mkdir(new URL('sinopses/', pasta), { recursive: true });
   await writeFile(new URL('catalogo.json', pasta), JSON.stringify(catalogo));
   await Promise.all(sinopses.map((s, i) => writeFile(new URL(`sinopses/${i}.json`, pasta), JSON.stringify(s))));
-  console.log(`${catalogo.filmes.length} filmes em ${catalogo.servicos.length} serviços`);
+  console.log(`${catalogo.filmes.filter(f => f[0] > 0).length} filmes e ${catalogo.filmes.filter(f => f[0] < 0).length} séries em ${catalogo.servicos.length} serviços`);
 }

@@ -21,7 +21,9 @@ export function inventar(total) {
     };
   });
 }
-export function subirTmdb(filmes, { falhas = 0, porta = 0 } = {}) {
+export const inventarSeries = total => inventar(total).map(({ title, original_title, release_date, _minutos, ...s }) =>
+  ({ ...s, name: `Série Inventada ${s.id}`, original_name: `Série Inventada ${s.id}`, first_air_date: release_date, genre_ids: [10759], _minutos: 0 }));
+export function subirTmdb(filmes, { falhas = 0, porta = 0, series = inventarSeries(30) } = {}) {
   const pedidos = [];
   const servidor = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
@@ -29,17 +31,18 @@ export function subirTmdb(filmes, { falhas = 0, porta = 0 } = {}) {
     pedidos.push({ caminho: url.pathname, q, autorizacao: req.headers.authorization });
     if (falhas-- > 0) return res.writeHead(429, { 'Retry-After': '0.05' }).end();
     const responder = corpo => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(corpo));
-    if (url.pathname.endsWith('/watch/providers/movie')) return responder({ results: provedores });
+    if (/\/watch\/providers\/(movie|tv)$/.test(url.pathname)) return responder({ results: provedores });
     if (url.pathname.endsWith('/genre/movie/list')) return responder({ genres: [{ id: 28, name: 'Ação' }, { id: 35, name: 'Comédia' }] });
-    const ficha = url.pathname.match(/\/movie\/(\d+)\/watch\/providers$/);
+    const titulos = /\/tv(\/|$)/.test(url.pathname) ? series : filmes;
+    const ficha = url.pathname.match(/\/(?:movie|tv)\/(\d+)\/watch\/providers$/);
     if (ficha) {
       const BR = {};
-      for (const [p, t] of filmes.find(f => f.id === Number(ficha[1]))._em) (BR[t] ??= []).push({ provider_id: p });
+      for (const [p, t] of titulos.find(f => f.id === Number(ficha[1]))._em) (BR[t] ??= []).push({ provider_id: p });
       return responder({ results: { BR } });
     }
     const ids = q.with_watch_providers.split('|').map(Number);
     const tipos = q.with_watch_monetization_types.split('|');
-    const achados = filmes.filter(f => f._em.some(([p]) => ids.includes(p)) && f._em.some(([, t]) => tipos.includes(t)) // o TMDB real também não cruza os dois
+    const achados = titulos.filter(f => f._em.some(([p]) => ids.includes(p)) && f._em.some(([, t]) => tipos.includes(t)) // o TMDB real também não cruza os dois
       && f._minutos >= (q['with_runtime.gte'] ?? 0) && f._minutos <= (q['with_runtime.lte'] ?? Infinity));
     const inicio = (q.page - 1) * 20;
     responder({ page: Number(q.page), total_pages: Math.ceil(achados.length / 20), results: achados.slice(inicio, inicio + 20) });
