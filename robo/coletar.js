@@ -26,8 +26,8 @@ if (!chave) {
   console.log('::warning::Falta o segredo TMDB_CHAVE: a página vai ao ar sem filmes');
 } else {
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-  const pedir = criarCliente({ chave, base: process.env.TMDB_BASE, porSegundo: Number(process.env.POR_SEGUNDO) || 20 });
-  const { catalogo, sinopses } = await montarCatalogo(pedir, { hoje, anterior, avisar: m => console.log(`::warning::${m}`) });
+  const pedir = criarCliente({ chave, base: process.env.TMDB_BASE, porSegundo: Number(process.env.POR_SEGUNDO) || 30 });
+  const { catalogo, sinopses } = await montarCatalogo(pedir, { hoje, anterior, avisar: m => console.log(`::warning::${m}`), informar: m => console.log(m) });
   conferir(catalogo, anterior);
   await mkdir(new URL('sinopses/', pasta), { recursive: true });
   await writeFile(new URL('catalogo.json', pasta), JSON.stringify(catalogo));

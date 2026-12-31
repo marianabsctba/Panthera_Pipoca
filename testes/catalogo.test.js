@@ -17,9 +17,16 @@ test('lê todas as páginas sem repetir filme e junta os serviços', async () =>
   const { catalogo, sinopses } = await coletar(inventar(500));
   assert.equal(catalogo.filmes.length, 500);
   assert.equal(new Set(catalogo.filmes.map(f => f[0])).size, 500);
-  assert.deepEqual(catalogo.servicos.map(s => [s.id, s.total, s.gratis]), [['netflix', 500, false], ['amazon-prime-video', 125, false], ['pluto-tv', 100, true]]);
+  assert.deepEqual(catalogo.servicos.map(s => [s.id, s.total, s.gratis]), [['netflix', 500, false], ['amazon-prime-video', 125, false], ['pluto-tv', 100, true], ['misto', 166, false]]);
   assert.equal(sinopses[1][101], 'Sinopse 101');
   assert.deepEqual(catalogo.filmes.slice(0, 7).map(f => f[8]), [1, 1, 2, 2, 3, 3, 0]);
+});
+test('loja de aluguel sai e selo grátis não vaza de outro serviço', async () => {
+  const { catalogo } = await coletar(inventar(500));
+  assert.ok(!catalogo.servicos.some(s => s.id === 'loja-de-aluguel'));
+  const filme = id => catalogo.filmes.find(f => f[0] === id)[9].map(o => [catalogo.servicos[o >> 1].id, o & 1]);
+  assert.deepEqual(filme(5), [['netflix', 0], ['pluto-tv', 1]]);
+  assert.deepEqual(filme(3), [['netflix', 0], ['misto', 0]]);
 });
 test('na primeira leitura nada é novidade; depois, só o que chegou', async () => {
   const filmes = inventar(40);

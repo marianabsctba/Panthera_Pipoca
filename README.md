@@ -9,6 +9,7 @@ Marque o que você assina, filtre por gênero, época, duração e nota, guarde 
 Uma vez por dia, o GitHub Actions lê no TMDB os filmes incluídos em cada streaming no Brasil, junta tudo sem repetir e publica no GitHub Pages. O catálogo vai direto para a página e não fica gravado no repositório.
 
 - Entram filmes de assinatura e grátis. Aluguel, compra e canais vendidos à parte dentro do Prime Video ou da Apple ficam de fora.
+- O filtro do TMDB deixa passar filme que só está para alugar. Por isso o robô confere uma amostra de cada serviço e, nos que misturam assinatura e aluguel, confere filme por filme.
 - "Chegou agora" compara a leitura do dia com a que está no ar e vale por 14 dias.
 - Se a leitura vier vazia ou com menos de 60% dos filmes da anterior, a publicação é cancelada e o catálogo antigo continua no ar.
 - O botão de cada streaming abre a busca do serviço com o nome do filme. Onde não há endereço de busca conhecido, abre a página do filme no TMDB.
